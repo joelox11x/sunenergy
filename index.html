@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sun Energy – Energía Solar Colombia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+  /* ─── TOKENS – LIGHT MODE ─────────────────────────────── */
+  :root {
+    --sun:       #F5C800;   /* vivid yellow – new energy accent */
+    --sun-deep:  #D4A800;
+    --sun-pale:  #FFF8D6;
+    --leaf:      #1A9E4A;   /* solid green */
+    --leaf-light:#E8F7EE;
+    --leaf-deep: #0D6B30;
+    --body-bg:   #F5F7F2;   /* warm off-white */
+    --surface:   #FFFFFF;
+    --surface-2: #EEF2E8;   /* slightly green-tinted */
+    --border:    #D8E2CE;
+    --text:      #1A2410;   /* near-black warm */
+    --text-mid:  #4A5C3A;
+    --muted:     #7A8E6A;
+    --radius:    14px;
+    --radius-lg: 22px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--body-bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ─── TEXTURE PATTERNS ──────────────────────────────────
+     All on light backgrounds – strokes are dark at low opacity */
+
+  /* Topographic rings – main texture used throughout */
+  .topo-bg {
+    background-color: var(--body-bg);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500'%3E%3Cg fill='none' stroke='%231A9E4A' stroke-width='0.7' stroke-opacity='0.09'%3E%3Ccircle cx='250' cy='250' r='40'/%3E%3Ccircle cx='250' cy='250' r='80'/%3E%3Ccircle cx='250' cy='250' r='120'/%3E%3Ccircle cx='250' cy='250' r='160'/%3E%3Ccircle cx='250' cy='250' r='200'/%3E%3Ccircle cx='250' cy='250' r='240'/%3E%3Ccircle cx='0' cy='0' r='80'/%3E%3Ccircle cx='0' cy='0' r='130'/%3E%3Ccircle cx='500' cy='500' r='80'/%3E%3Ccircle cx='500' cy='500' r='130'/%3E%3Ccircle cx='0' cy='500' r='80'/%3E%3Ccircle cx='500' cy='0' r='80'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 500px 500px;
+  }
+
+  /* Hexagonal honeycomb */
+  .hex-bg {
+    background-color: var(--surface);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='70'%3E%3Cpolygon points='30,2 58,17 58,52 30,67 2,52 2,17' fill='none' stroke='%231A9E4A' stroke-width='0.6' stroke-opacity='0.1'/%3E%3C/svg%3E");
+    background-size: 60px 70px;
+  }
+
+  /* Fine grid / blueprint */
+  .grid-bg {
+    background-color: var(--surface-2);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M 40 0 L 0 0 0 40' fill='none' stroke='%231A9E4A' stroke-width='0.5' stroke-opacity='0.1'/%3E%3C/svg%3E");
+    background-size: 40px 40px;
+  }
+
+  /* Diagonal lines */
+  .diag-bg {
+    background-color: var(--sun-pale);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M0 20 L20 0' stroke='%23D4A800' stroke-width='0.6' stroke-opacity='0.18'/%3E%3C/svg%3E");
+    background-size: 20px 20px;
+  }
+
+  /* Dots pattern */
+  .dots-bg {
+    background-color: var(--leaf-light);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='1.5' fill='%231A9E4A' fill-opacity='0.18'/%3E%3C/svg%3E");
+    background-size: 24px 24px;
+  }
+
+  /* ─── NAV ──────────────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 6%;
+    background: rgba(255,255,255,0.94);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    transition: box-shadow .3s;
+  }
+  nav.scrolled { box-shadow: 0 4px 28px rgba(0,0,0,.1); }
+
+  .logo-img { height: 46px; width: auto; object-fit: contain; }
+
+  nav ul {
+    list-style: none; display: flex; gap: 32px; align-items: center;
+  }
+  nav ul a {
+    color: var(--text-mid); text-decoration: none;
+    font-size: 13px; font-weight: 600; letter-spacing: .4px;
+    text-transform: uppercase; transition: color .2s;
+  }
+  nav ul a:hover { color: var(--leaf); }
+  .nav-cta {
+    background: linear-gradient(135deg, var(--leaf), var(--leaf-deep)) !important;
+    color: #fff !important;
+    padding: 10px 22px; border-radius: 50px;
+  }
+  .nav-cta:hover { opacity: .88; }
+
+  /* Mobile menu */
+  .hamburger {
+    display: none; background: none; border: none;
+    color: var(--text); font-size: 22px; cursor: pointer; z-index: 300;
+  }
+  .mobile-overlay {
+    display: none; position: fixed; inset: 0; z-index: 250;
+    background: rgba(255,255,255,0.98);
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 28px;
+  }
+  .mobile-overlay.open { display: flex; }
+  .mobile-overlay a {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px; letter-spacing: 2px;
+    color: var(--text); text-decoration: none;
+    transition: color .2s;
+  }
+  .mobile-overlay a:hover { color: var(--leaf); }
+  .mobile-overlay .m-cta {
+    background: linear-gradient(135deg, var(--leaf), var(--leaf-deep));
+    color: #fff !important;
+    padding: 14px 36px; border-radius: 50px;
+    font-size: 18px; display: flex; align-items: center; gap: 10px;
+  }
+  .close-btn {
+    position: absolute; top: 20px; right: 6%;
+    background: none; border: none;
+    font-size: 28px; color: var(--text); cursor: pointer;
+  }
+
+  /* ─── HERO SLIDER ──────────────────────────────────────── */
+  .hero {
+    position: relative;
+    height: 100vh; min-height: 640px;
+    overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    opacity: 0; transition: opacity .85s ease;
+    display: flex; align-items: center;
+    padding: 0 6%;
+  }
+  .slide.active { opacity: 1; }
+
+  .slide-1 { background: linear-gradient(130deg, #0A2010 0%, #1A4020 55%, #0D2A0A 100%); }
+  .slide-2 { background: linear-gradient(130deg, #2A1A00 0%, #3A2800 50%, #1A1000 100%); }
+  .slide-3 { background: linear-gradient(130deg, #0A1820 0%, #0D2A1A 55%, #080F08 100%); }
+
+  .slide-image {
+    position: absolute; inset: 0;
+    object-fit: cover; width: 100%; height: 100%;
+    opacity: .22; filter: saturate(1.3) brightness(.75);
+  }
+  .slide-topo { display: none; }
+  .slide-content {
+    position: relative; z-index: 3;
+    max-width: 680px;
+  }
+  .slide-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--sun);
+    margin-bottom: 20px;
+    padding: 6px 16px;
+    border: 1px solid rgba(245,200,0,.4);
+    border-radius: 50px;
+    background: rgba(245,200,0,.1);
+  }
+  .slide-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 8vw, 108px);
+    line-height: .95; letter-spacing: 2px;
+    margin-bottom: 22px; color: #fff;
+  }
+  .slide-title .acc { color: var(--sun); }
+  .slide-title .grn { color: #5DDD8A; }
+  .slide-desc {
+    font-size: 17px; line-height: 1.65;
+    color: rgba(255,255,255,.75);
+    max-width: 500px; margin-bottom: 36px; font-weight: 300;
+  }
+  .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: linear-gradient(135deg, var(--sun), var(--sun-deep));
+    color: #1A1000; font-weight: 800; font-size: 14px; letter-spacing: .4px;
+    padding: 14px 28px; border-radius: 50px; text-decoration: none;
+    box-shadow: 0 8px 28px rgba(245,200,0,.45);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(245,200,0,.55); }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 9px;
+    border: 1.5px solid rgba(255,255,255,.3); color: #fff;
+    font-weight: 600; font-size: 14px;
+    padding: 14px 28px; border-radius: 50px; text-decoration: none;
+    backdrop-filter: blur(8px);
+    transition: background .2s, border-color .2s;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.55); }
+
+  .slider-dots {
+    position: absolute; bottom: 36px; left: 6%;
+    display: flex; gap: 10px; z-index: 10;
+  }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(255,255,255,.35); cursor: pointer;
+    transition: all .3s; border: none;
+  }
+  .dot.active { background: var(--sun); width: 28px; border-radius: 5px; }
+  .slider-arrows {
+    position: absolute; bottom: 28px; right: 6%;
+    display: flex; gap: 10px; z-index: 10;
+  }
+  .arrow {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.08);
+    color: #fff; cursor: pointer; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(8px); transition: all .2s;
+  }
+  .arrow:hover { background: rgba(245,200,0,.3); border-color: var(--sun); color: var(--sun); }
+
+  /* ─── STATS BAR ─────────────────────────────────────────── */
+  .stats-bar {
+    background: linear-gradient(90deg, var(--leaf-deep), var(--leaf));
+    position: relative; overflow: hidden;
+  }
+  .stats-bar-topo {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='0.6' stroke-opacity='0.08'%3E%3Ccircle cx='150' cy='150' r='50'/%3E%3Ccircle cx='150' cy='150' r='90'/%3E%3Ccircle cx='150' cy='150' r='130'/%3E%3Ccircle cx='0' cy='0' r='60'/%3E%3Ccircle cx='300' cy='300' r='60'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 300px 300px;
+  }
+  .stats-inner {
+    display: flex; justify-content: space-around; align-items: center;
+    padding: 30px 6%; gap: 20px; flex-wrap: wrap;
+    position: relative; z-index: 2;
+  }
+  .stat-item { text-align: center; }
+  .stat-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px; color: var(--sun);
+    line-height: 1; text-shadow: 0 2px 12px rgba(0,0,0,.2);
+  }
+  .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,.85); margin-top: 4px; }
+  .stat-divider { width: 1px; height: 52px; background: rgba(255,255,255,.2); }
+
+  /* ─── SECTION WRAPPER ────────────────────────────────────── */
+  .section { padding: 100px 6%; position: relative; }
+  .section-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--leaf); margin-bottom: 14px;
+  }
+  .section-tag i { font-size: 8px; }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(38px, 5vw, 66px);
+    letter-spacing: 1.5px; line-height: .98;
+    margin-bottom: 18px; color: var(--text);
+  }
+  .section-title .acc { color: var(--sun-deep); }
+  .section-title .grn { color: var(--leaf); }
+  .section-sub {
+    color: var(--muted); font-size: 16px; line-height: 1.65;
+    max-width: 520px; font-weight: 400;
+  }
+
+  /* ─── ABOUT ──────────────────────────────────────────────── */
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 64px; align-items: center; margin-top: 60px;
+  }
+  .about-img-wrap {
+    position: relative; border-radius: var(--radius-lg); overflow: hidden;
+    aspect-ratio: 4/3; box-shadow: 0 16px 48px rgba(0,0,0,.12);
+  }
+  .about-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .about-badge {
+    position: absolute; bottom: 18px; left: 18px;
+    background: rgba(255,255,255,.9);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.1);
+  }
+  .badge-icon { font-size: 30px; color: var(--sun-deep); }
+  .badge-text strong { display: block; font-family: 'Bebas Neue'; font-size: 24px; color: var(--text); }
+  .badge-text span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  .feature-list { list-style: none; margin-top: 30px; display: flex; flex-direction: column; gap: 14px; }
+  .feature-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 18px; border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .feature-item:hover { border-color: var(--leaf); box-shadow: 0 4px 16px rgba(26,158,74,.1); }
+  .feat-icon {
+    width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;
+    background: var(--leaf-light); border: 1px solid rgba(26,158,74,.2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--leaf); font-size: 18px;
+  }
+  .feat-text strong { display: block; font-size: 14px; margin-bottom: 3px; color: var(--text); }
+  .feat-text span { font-size: 13px; color: var(--muted); }
+
+  /* ─── PRODUCTS ───────────────────────────────────────────── */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px; margin-top: 56px;
+  }
+  .product-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    overflow: hidden; position: relative;
+    transition: transform .25s, box-shadow .25s, border-color .25s;
+    display: flex; flex-direction: column;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  }
+  .product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 52px rgba(0,0,0,.13);
+    border-color: var(--leaf);
+  }
+  .product-badge-sale {
+    position: absolute; top: 14px; left: 14px;
+    background: var(--sun); color: #1A1000;
+    font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+    padding: 4px 11px; border-radius: 50px; z-index: 3;
+    box-shadow: 0 2px 10px rgba(245,200,0,.4);
+  }
+
+  /* PRODUCT IMAGE – full visible, no crop */
+  .product-img {
+    position: relative;
+    background: #f0f4ec;
+    padding: 24px 20px 16px;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 220px;
+  }
+  .product-img img {
+    width: 100%; max-height: 200px;
+    object-fit: contain;
+    display: block;
+    transition: transform .4s;
+  }
+  .product-card:hover .product-img img { transform: scale(1.04); }
+
+  .product-body { padding: 20px 22px; flex: 1; display: flex; flex-direction: column; }
+  .product-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px; font-weight: 700;
+    margin-bottom: 12px; color: var(--text);
+  }
+  .product-specs { list-style: none; display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+  .product-specs li {
+    font-size: 13px; color: var(--muted);
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .product-specs li i { color: var(--leaf); margin-top: 2px; font-size: 10px; flex-shrink: 0; }
+  .product-price-row {
+    display: flex; align-items: baseline; gap: 10px;
+    margin-top: auto; padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .price-current {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30px; color: var(--leaf-deep); letter-spacing: 1px;
+  }
+  .price-old { font-size: 14px; color: var(--muted); text-decoration: line-through; }
+  .product-footer { padding: 0 22px 20px; display: flex; gap: 10px; }
+  .btn-whatsapp {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: #25D366; color: #fff; font-weight: 700; font-size: 13px;
+    padding: 12px; border-radius: 50px; text-decoration: none;
+    transition: background .2s, transform .15s;
+    box-shadow: 0 4px 14px rgba(37,211,102,.3);
+  }
+  .btn-whatsapp:hover { background: #1ebe5a; transform: scale(1.02); }
+  .btn-detail {
+    width: 46px; height: 46px; border-radius: 50%;
+    border: 1.5px solid var(--border); background: transparent;
+    color: var(--muted); font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all .2s; text-decoration: none;
+  }
+  .btn-detail:hover { border-color: var(--leaf); color: var(--leaf); background: var(--leaf-light); }
+
+  /* ─── HOW IT WORKS ───────────────────────────────────────── */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px; margin-top: 56px;
+  }
+  .step-card {
+    padding: 32px 26px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    position: relative; overflow: hidden;
+    transition: border-color .2s, box-shadow .2s;
+    box-shadow: 0 2px 10px rgba(0,0,0,.05);
+  }
+  .step-card:hover { border-color: var(--sun-deep); box-shadow: 0 8px 28px rgba(212,168,0,.15); }
+  .step-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--sun), var(--leaf));
+    opacity: 0; transition: opacity .2s;
+  }
+  .step-card:hover::before { opacity: 1; }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px; color: rgba(26,158,74,.08);
+    line-height: 1; margin-bottom: -8px; letter-spacing: 2px;
+  }
+  .step-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: var(--sun-pale); border: 1px solid rgba(212,168,0,.3);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--sun-deep); font-size: 22px; margin-bottom: 18px;
+  }
+  .step-title { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 10px; color: var(--text); }
+  .step-text { font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+  /* ─── BENEFITS ───────────────────────────────────────────── */
+  .benefits-wrap {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; margin-top: 60px;
+    border-radius: var(--radius-lg); overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 32px rgba(0,0,0,.08);
+  }
+  .benefit-img { position: relative; min-height: 480px; }
+  .benefit-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .benefit-img-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 60%, rgba(238,242,232,.9) 100%);
+  }
+  .benefits-list-wrap {
+    padding: 48px 44px;
+    background: var(--surface);
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .benefit-item {
+    display: flex; gap: 18px; align-items: flex-start;
+    padding: 18px 0; border-bottom: 1px solid var(--border);
+  }
+  .benefit-item:last-child { border-bottom: none; }
+  .ben-icon {
+    width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0;
+    background: var(--sun-pale); border: 1px solid rgba(212,168,0,.3);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--sun-deep); font-size: 20px;
+  }
+  .ben-title { font-size: 15px; font-weight: 700; margin-bottom: 5px; font-family: 'Space Grotesk', sans-serif; color: var(--text); }
+  .ben-text { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+  /* ─── CTA BANNER ─────────────────────────────────────────── */
+  .cta-section {
+    padding: 80px 6%;
+    position: relative;
+  }
+  .cta-banner {
+    border-radius: var(--radius-lg);
+    background: linear-gradient(120deg, var(--leaf-deep) 0%, #0D6B20 50%, #0A5025 100%);
+    padding: 72px 64px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 48px;
+    position: relative; overflow: hidden;
+  }
+  .cta-topo {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='0.8' stroke-opacity='0.08'%3E%3Ccircle cx='250' cy='250' r='60'/%3E%3Ccircle cx='250' cy='250' r='110'/%3E%3Ccircle cx='250' cy='250' r='160'/%3E%3Ccircle cx='250' cy='250' r='215'/%3E%3Ccircle cx='500' cy='0' r='80'/%3E%3Ccircle cx='500' cy='0' r='130'/%3E%3Ccircle cx='0' cy='500' r='80'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 500px 500px;
+  }
+  .cta-text { position: relative; z-index: 2; }
+  .cta-text .section-tag { color: var(--sun); }
+  .cta-text .section-title { color: #fff; font-size: clamp(32px, 4vw, 56px); margin-bottom: 12px; }
+  .cta-text .section-title .acc { color: var(--sun); }
+  .cta-text p { color: rgba(255,255,255,.72); font-size: 16px; font-weight: 300; max-width: 480px; }
+  .cta-btn-col { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; min-width: 220px; }
+  .btn-wa-large {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: #25D366; color: #fff; font-weight: 700; font-size: 15px;
+    padding: 16px 30px; border-radius: 50px; text-decoration: none;
+    box-shadow: 0 8px 28px rgba(37,211,102,.4);
+    transition: transform .2s, box-shadow .2s; white-space: nowrap;
+  }
+  .btn-wa-large:hover { transform: translateY(-3px); box-shadow: 0 14px 38px rgba(37,211,102,.55); }
+  .btn-catalog {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1.5px solid rgba(255,255,255,.3); color: rgba(255,255,255,.85);
+    font-weight: 600; font-size: 14px;
+    padding: 13px 26px; border-radius: 50px; text-decoration: none;
+    transition: background .2s;
+  }
+  .btn-catalog:hover { background: rgba(255,255,255,.1); }
+
+  /* ─── FOOTER ─────────────────────────────────────────────── */
+  footer {
+    background: #1A2410;
+    position: relative; overflow: hidden;
+  }
+  .footer-topo {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='0.6' stroke-opacity='0.05'%3E%3Ccircle cx='200' cy='200' r='50'/%3E%3Ccircle cx='200' cy='200' r='100'/%3E%3Ccircle cx='200' cy='200' r='150'/%3E%3Ccircle cx='200' cy='200' r='200'/%3E%3Ccircle cx='0' cy='0' r='80'/%3E%3Ccircle cx='400' cy='400' r='80'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 400px 400px;
+  }
+  .footer-inner { padding: 64px 6% 32px; position: relative; z-index: 2; }
+  .footer-grid {
+    display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    gap: 40px; margin-bottom: 52px;
+  }
+  .footer-logo-img { height: 50px; width: auto; object-fit: contain; filter: brightness(0) invert(1); margin-bottom: 16px; }
+  .footer-brand p { font-size: 14px; color: rgba(255,255,255,.5); line-height: 1.7; margin-bottom: 24px; }
+  .footer-socials { display: flex; gap: 10px; }
+  .social-link {
+    width: 38px; height: 38px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.12);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,.5); text-decoration: none; font-size: 14px;
+    transition: all .2s;
+  }
+  .social-link:hover { background: var(--leaf); color: #fff; border-color: var(--leaf); }
+  .footer-col h4 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px;
+    color: rgba(255,255,255,.9); margin-bottom: 20px;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-col ul li a { color: rgba(255,255,255,.48); text-decoration: none; font-size: 14px; transition: color .2s; }
+  .footer-col ul li a:hover { color: var(--sun); }
+  .footer-contact-item { display: flex; align-items: center; gap: 10px; font-size: 14px; color: rgba(255,255,255,.48); margin-bottom: 12px; }
+  .footer-contact-item i { color: var(--leaf); width: 16px; }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,.08);
+    padding-top: 28px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 14px;
+  }
+  .footer-bottom p { font-size: 13px; color: rgba(255,255,255,.3); }
+  .footer-bottom .accent { color: var(--sun); }
+
+  /* ─── WA FLOAT ───────────────────────────────────────────── */
+  .wa-float {
+    position: fixed; bottom: 28px; right: 28px; z-index: 500;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: #25D366;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 26px; text-decoration: none;
+    box-shadow: 0 8px 28px rgba(37,211,102,.55);
+    animation: pulse-wa 2.5s infinite;
+    transition: transform .2s;
+  }
+  .wa-float:hover { transform: scale(1.1); }
+  @keyframes pulse-wa {
+    0%,100% { box-shadow: 0 8px 28px rgba(37,211,102,.5); }
+    50% { box-shadow: 0 8px 42px rgba(37,211,102,.8), 0 0 0 12px rgba(37,211,102,.1); }
+  }
+
+  /* ─── RESPONSIVE ─────────────────────────────────────────── */
+  @media (max-width: 960px) {
+    nav ul { display: none; }
+    .hamburger { display: block; }
+    .about-grid, .benefits-wrap { grid-template-columns: 1fr; }
+    .benefit-img { min-height: 280px; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .cta-banner { grid-template-columns: 1fr; padding: 48px 36px; }
+    .cta-btn-col { flex-direction: row; flex-wrap: wrap; }
+  }
+  @media (max-width: 600px) {
+    .section { padding: 72px 5%; }
+    .cta-section { padding: 60px 5%; }
+    .cta-banner { padding: 36px 24px; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .stats-inner { gap: 14px; }
+    .stat-divider { display: none; }
+    .slide-content { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <img src="http://arqfra-ai.com/wp-content/uploads/2026/06/logo_union_electrica.jpg" alt="Sun Energy Logo" class="logo-img">
+  <ul id="navLinks">
+    <li><a href="#nosotros">Nosotros</a></li>
+    <li><a href="#productos">Productos</a></li>
+    <li><a href="#como-funciona">Cómo Funciona</a></li>
+    <li><a href="#beneficios">Beneficios</a></li>
+    <li><a href="https://wa.me/573006584398?text=Hola%20Sun%20Energy%2C%20quiero%20más%20información" target="_blank" class="nav-cta"><i class="fab fa-whatsapp"></i> Cotizar</a></li>
+  </ul>
+  <button class="hamburger" id="hamburgerBtn" aria-label="Abrir menú">
+    <i class="fas fa-bars"></i>
+  </button>
+</nav>
+
+<!-- MOBILE OVERLAY -->
+<div class="mobile-overlay" id="mobileMenu">
+  <button class="close-btn" id="closeMenu" aria-label="Cerrar menú">
+    <i class="fas fa-times"></i>
+  </button>
+  <a href="#nosotros" onclick="closeMobile()">Nosotros</a>
+  <a href="#productos" onclick="closeMobile()">Productos</a>
+  <a href="#como-funciona" onclick="closeMobile()">Cómo Funciona</a>
+  <a href="#beneficios" onclick="closeMobile()">Beneficios</a>
+  <a href="https://wa.me/573006584398?text=Hola%20Sun%20Energy%2C%20quiero%20cotizar" target="_blank" class="m-cta" onclick="closeMobile()">
+    <i class="fab fa-whatsapp"></i> Cotizar Ahora
+  </a>
+</div>
+
+<!-- HERO SLIDER -->
+<section class="hero" id="hero">
+  <div class="slide slide-1 active">
+    <div class="slide-topo"></div>
+    <img class="slide-image" src="https://images.unsplash.com/photo-1509391366360-2e959784a276?w=1600&q=80" alt="Paneles solares">
+    <div class="slide-content">
+      <div class="slide-eyebrow"><i class="fas fa-bolt"></i> Energía Limpia para Colombia</div>
+      <h1 class="slide-title">TRANSFORMA<br>TU <span class="acc">HOGAR</span><br>CON EL SOL</h1>
+      <p class="slide-desc">Instalamos sistemas solares de alta eficiencia que reducen tu factura eléctrica hasta un 90%. Garantía real, soporte técnico y componentes de primera.</p>
+      <div class="hero-btns">
+        <a href="#productos" class="btn-primary"><i class="fas fa-solar-panel"></i> Ver Kits Solares</a>
+        <a href="https://wa.me/573006584398?text=Hola%20Sun%20Energy%2C%20quiero%20cotizar" target="_blank" class="btn-ghost"><i class="fab fa-whatsapp"></i> Solicitar Cotización</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-2">
+    <div class="slide-topo"></div>
+    <img class="slide-image" src="https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?w=1600&q=80" alt="Campo solar">
+    <div class="slide-content">
+      <div class="slide-eyebrow"><i class="fas fa-leaf"></i> Unión Eléctrica Fotovoltaica J&D</div>
+      <h1 class="slide-title">KITS<br><span class="grn">HÍBRIDOS</span><br>COMPLETOS</h1>
+      <p class="slide-desc">Desde 3.000W hasta 6.000W diarios. Todo incluido: paneles, baterías, inversor e instalación profesional certificada.</p>
+      <div class="hero-btns">
+        <a href="#productos" class="btn-primary"><i class="fas fa-shopping-cart"></i> Ver Productos</a>
+        <a href="#como-funciona" class="btn-ghost"><i class="fas fa-play"></i> Cómo Funciona</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-3">
+    <div class="slide-topo"></div>
+    <img class="slide-image" src="https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?w=1600&q=80" alt="Casa solar">
+    <div class="slide-content">
+      <div class="slide-eyebrow"><i class="fas fa-shield-alt"></i> 15 Años de Garantía</div>
+      <h1 class="slide-title">INVIERTE EN<br><span class="acc">ENERGÍA</span><br>RENOVABLE</h1>
+      <p class="slide-desc">Recupera tu inversión en menos de 3 años y genera tu propia electricidad por décadas. La decisión más inteligente para tu hogar o negocio.</p>
+      <div class="hero-btns">
+        <a href="https://wa.me/573006584398?text=Hola%20Sun%20Energy%2C%20quiero%20información%20sobre%20inversión%20solar" target="_blank" class="btn-primary"><i class="fab fa-whatsapp"></i> Hablar con Asesor</a>
+        <a href="#beneficios" class="btn-ghost"><i class="fas fa-chart-line"></i> Ver Beneficios</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="slider-dots">
+    <button class="dot active" onclick="goSlide(0)"></button>
+    <button class="dot" onclick="goSlide(1)"></button>
+    <button class="dot" onclick="goSlide(2)"></button>
+  </div>
+  <div class="slider-arrows">
+    <button class="arrow" onclick="prevSlide()"><i class="fas fa-chevron-left"></i></button>
+    <button class="arrow" onclick="nextSlide()"><i class="fas fa-chevron-right"></i></button>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stats-bar-topo"></div>
+  <div class="stats-inner">
+    <div class="stat-item">
+      <div class="stat-number">200+</div>
+      <div class="stat-label">Instalaciones Exitosas</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-number">90%</div>
+      <div class="stat-label">Reducción en Factura</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-number">15</div>
+      <div class="stat-label">Años de Garantía</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-number">24/7</div>
+      <div class="stat-label">Soporte Técnico</div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="section topo-bg" id="nosotros">
+  <div class="section-tag"><i class="fas fa-circle"></i> Quiénes Somos</div>
+  <h2 class="section-title">SUN ENERGY<br><span class="grn">COLOMBIA</span></h2>
+  <p class="section-sub">Somos la Unión Eléctrica Fotovoltaica J&D — expertos en soluciones de energía solar que transforman hogares y negocios en toda Colombia.</p>
+
+  <div class="about-grid">
+    <div class="about-img-wrap">
+      <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=900&q=80" alt="Instalación solar">
+      <div class="about-badge">
+        <i class="fas fa-sun badge-icon"></i>
+        <div class="badge-text">
+          <strong>+200</strong>
+          <span>Familias con energía limpia</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p style="color:var(--muted);font-size:15px;line-height:1.75;margin-bottom:20px;">Llevamos años ayudando a familias y empresas de Colombia a alcanzar la independencia energética. Nuestros sistemas fotovoltaicos son diseñados a medida según el consumo real de cada cliente.</p>
+      <p style="color:var(--muted);font-size:15px;line-height:1.75;margin-bottom:8px;">Ofrecemos paneles solares y accesorios de alta calidad con respaldo técnico, garantías reales y acompañamiento en cada etapa del proceso.</p>
+      <ul class="feature-list">
+        <li class="feature-item">
+          <div class="feat-icon"><i class="fas fa-certificate"></i></div>
+          <div class="feat-text">
+            <strong>Instaladores Certificados</strong>
+            <span>Técnicos con formación especializada en sistemas fotovoltaicos</span>
+          </div>
+        </li>
+        <li class="feature-item">
+          <div class="feat-icon"><i class="fas fa-tools"></i></div>
+          <div class="feat-text">
+            <strong>Componentes de Primera</strong>
+            <span>Paneles bifaciales, baterías de litio, inversores híbridos</span>
+          </div>
+        </li>
+        <li class="feature-item">
+          <div class="feat-icon"><i class="fas fa-headset"></i></div>
+          <div class="feat-text">
+            <strong>Soporte Post-Venta</strong>
+            <span>Te acompañamos antes, durante y después de la instalación</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="section hex-bg" id="productos">
+  <div class="section-tag"><i class="fas fa-circle"></i> Catálogo</div>
+  <h2 class="section-title">NUESTROS<br><span class="acc">PRODUCTOS</span></h2>
+  <p class="section-sub">Kits completos e individuales para tu hogar o negocio. Todos incluyen instalación y garantía certificada.</p>
+
+  <div class="products-grid">
+
+    <div class="product-card">
+      <div class="product-badge-sale">Ahorra $101.000</div>
+      <div class="product-img">
+        <img src="http://arqfra-ai.com/wp-content/uploads/2026/06/kit_solar_hibrido.jpg" alt="Kit Solar 3000W">
+      </div>
+      <div class="product-body">
+        <div class="product-name">Kit Solar Híbrido 3000W</div>
+        <ul class="product-specs">
+          <li><i class="fas fa-solar-panel"></i>1 Panel bifacial 615W</li>
+          <li><i class="fas fa-battery-full"></i>1 Batería gel 200Ah 12V</li>
+          <li><i class="fas fa-plug"></i>Inversor híbrido 1500W 12V-110V</li>
+          <li><i class="fas fa-box"></i>Rack, cables, protecciones y conectores MC4</li>
+          <li><i class="fas fa-wrench"></i>Instalación incluida</li>
+        </ul>
+        <div class="product-price-row">
+          <div class="price-current">$3.899.000</div>
+          <div class="price-old">$4.000.000</div>
+        </div>
+      </div>
+      <div class="product-footer">
+        <a href="https://wa.me/573006584398?text=Hola%20Sun%20Energy%2C%20quiero%20cotizar%20el%20Kit%20Solar%203000W" target="_blank" class="btn-whatsapp"><i class="fab fa-whatsapp"></i> Pedir por WhatsApp</a>
+        <a href="#" class="btn-detail"><i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-badge-sale">Más Vendido</div>
+      <div class="product-img">
+        <img src="http://arqfra-ai.com/wp-content/uploads/2026/06/kit_solar_hibrido_2.jpg" alt="Kit Solar 6000W">
+      </div>
+      <div class="product-body">
+        <div class="product-name">Kit Solar Híbrido 6000W</div>
+        <ul class="product-specs">
+          <li><i class="fas fa-solar-panel"></i>2 Paneles de alta eficiencia 580W</li>
+          <li><i class="fas fa-battery-full"></i>Batería litio 24V 120Ah</li>
+          <li><i class="fas fa-plug"></i>Inversor híbrido 3000W 24V</li>
+          <li><i class="fas fa-shield-alt"></i>Garantía paneles 15 años, litio 3 años</li>
+          <li><i class="fas fa-wrench"></i>Todo para instalación incluido</li>
+        </ul>
+        <div class="product-price-row">
+          <div class="price-current">$6.500.000</div>
+        </div>
+      </div>
+      <div class="product-footer">
+        <a href="https://wa.me/573006584398?text=Hola%20Sun%20Energy%2C%20quiero%20cotizar%20el%20Kit%20Solar%206000W" target="_blank" class="btn-whatsapp"><i class="fab fa-whatsapp"></i> Pedir por WhatsApp</a>
+        <a href="#" class="btn-detail"><i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-badge-sale">Ahorra $40.000</div>
+      <div class="product-img">
+        <img src="http://arqfra-ai.com/wp-content/uploads/2026/06/panel_solar_575w.jpg" alt="Panel Solar 575W">
+      </div>
+      <div class="product-body">
+        <div class="product-name">Panel Solar 575W Monocristalino</div>
+        <ul class="product-specs">
+          <li><i class="fas fa-bolt"></i>Potencia nominal: 375W</li>
+          <li><i class="fas fa-th"></i>Celda monocristalina – 20% eficiencia</li>
+          <li><i class="fas fa-ruler"></i>Dimensiones: 1.7m x 1m</li>
+          <li><i class="fas fa-shield-alt"></i>12 años producto / 25 años eficiencia</li>
+        </ul>
+        <div class="product-price-row">
+          <div class="price-current">$380.000</div>
+          <div class="price-old">$420.000</div>
+        </div>
+      </div>
+      <div class="product-footer">
+        <a href="https://wa.me/573006584398?text=Hola%20Sun%20Energy%2C%20quiero%20cotizar%20el%20Panel%20Solar%20575W" target="_blank" class="btn-whatsapp"><i class="fab fa-whatsapp"></i> Pedir por WhatsApp</a>
+        <a href="#" class="btn-detail"><i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-badge-sale">Ahorra $10.000</div>
+      <div class="product-img">
+        <img src="http://arqfra-ai.com/wp-content/uploads/2026/06/reflector_solar_200w.jpg" alt="Reflector Solar 200W">
+      </div>
+      <div class="product-body">
+        <div class="product-name">Reflector Solar 200W</div>
+        <ul class="product-specs">
+          <li><i class="fas fa-lightbulb"></i>Reflector 200W con panel 18V / 20W</li>
+          <li><i class="fas fa-battery-half"></i>Batería litio 3.7V / 12.000mAh</li>
+          <li><i class="fas fa-clock"></i>Hasta 12 horas con carga completa</li>
+          <li><i class="fas fa-tint"></i>Certificación IP65 – resistente al agua</li>
+        </ul>
+        <div class="product-price-row">
+          <div class="price-current">$140.000</div>
+          <div class="price-old">$150.000</div>
+        </div>
+      </div>
+      <div class="product-footer">
+        <a href="https://wa.me/573006584398?text=Hola%20Sun%20Energy%2C%20quiero%20cotizar%20el%20Reflector%20Solar%20200W" target="_blank" class="btn-whatsapp"><i class="fab fa-whatsapp"></i> Pedir por WhatsApp</a>
+        <a href="#" class="btn-detail"><i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section topo-bg" id="como-funciona">
+  <div class="section-tag"><i class="fas fa-circle"></i> Proceso</div>
+  <h2 class="section-title">CÓMO <span class="acc">FUNCIONA</span></h2>
+  <p class="section-sub">En cuatro pasos sencillos tu hogar empieza a generar su propia energía limpia.</p>
+
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon"><i class="fas fa-comments"></i></div>
+      <div class="step-title">Asesoría Gratuita</div>
+      <p class="step-text">Nos contactas por WhatsApp y analizamos tu consumo energético sin costo. Te recomendamos el kit exacto para tu caso.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+      <div class="step-title">Cotización a Medida</div>
+      <p class="step-text">Preparamos una propuesta personalizada con el sistema óptimo para tu consumo real, presupuesto y espacio disponible.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon"><i class="fas fa-hard-hat"></i></div>
+      <div class="step-title">Instalación Profesional</div>
+      <p class="step-text">Nuestros técnicos instalan tu sistema de forma segura y ordenada, con todos los materiales incluidos, en el menor tiempo posible.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-icon"><i class="fas fa-sun"></i></div>
+      <div class="step-title">Empieza a Ahorrar</div>
+      <p class="step-text">Tu sistema entra en operación y verás la reducción en tu factura desde el primer mes, con soporte técnico continuo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section class="section dots-bg" id="beneficios">
+  <div class="section-tag"><i class="fas fa-circle"></i> Ventajas</div>
+  <h2 class="section-title">POR QUÉ<br><span class="grn">ELEGIRNOS</span></h2>
+  <p class="section-sub">Calidad, garantía y acompañamiento real en cada proyecto solar que realizamos.</p>
+
+  <div class="benefits-wrap">
+    <div class="benefit-img">
+      <img src="https://images.unsplash.com/photo-1548337138-e87d889cc369?w=900&q=80" alt="Paneles solares">
+      <div class="benefit-img-overlay"></div>
+    </div>
+    <div class="benefits-list-wrap">
+      <div class="benefit-item">
+        <div class="ben-icon"><i class="fas fa-shield-alt"></i></div>
+        <div>
+          <div class="ben-title">Garantías Extendidas</div>
+          <p class="ben-text">15 años en paneles solares, 3 años en baterías de litio y 2 años en inversores híbridos. Calidad respaldada.</p>
+        </div>
+      </div>
+      <div class="benefit-item">
+        <div class="ben-icon"><i class="fas fa-tools"></i></div>
+        <div>
+          <div class="ben-title">Instalación Certificada</div>
+          <p class="ben-text">Técnicos capacitados con experiencia real en el campo, materiales de primera y cableado completo incluido.</p>
+        </div>
+      </div>
+      <div class="benefit-item">
+        <div class="ben-icon"><i class="fas fa-leaf"></i></div>
+        <div>
+          <div class="ben-title">Impacto Ambiental Positivo</div>
+          <p class="ben-text">Cada sistema solar instalado evita toneladas de CO₂ al año. Apoya al planeta mientras reduces costos.</p>
+        </div>
+      </div>
+      <div class="benefit-item">
+        <div class="ben-icon"><i class="fas fa-piggy-bank"></i></div>
+        <div>
+          <div class="ben-title">Retorno de Inversión Real</div>
+          <p class="ben-text">Recupera tu inversión en menos de 3 años y ahorra en electricidad por las siguientes décadas.</p>
+        </div>
+      </div>
+      <div class="benefit-item">
+        <div class="ben-icon"><i class="fas fa-headset"></i></div>
+        <div>
+          <div class="ben-title">Soporte Post-Instalación</div>
+          <p class="ben-text">No te dejamos solo. Contáctanos cuando tengas dudas o necesites revisión técnica de tu sistema.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section diag-bg">
+  <div class="cta-banner">
+    <div class="cta-topo"></div>
+    <div class="cta-text">
+      <div class="section-tag"><i class="fas fa-bolt"></i> Actúa Hoy</div>
+      <h2 class="section-title">DA EL PASO HACIA LA<br><span class="acc">INDEPENDENCIA ENERGÉTICA</span></h2>
+      <p>Contáctanos por WhatsApp y recibe asesoría gratuita. Te respondemos en minutos — sin compromiso.</p>
+    </div>
+    <div class="cta-btn-col">
+      <a href="https://wa.me/573006584398?text=Hola%20Sun%20Energy%2C%20quiero%20información%20sobre%20energía%20solar" target="_blank" class="btn-wa-large">
+        <i class="fab fa-whatsapp" style="font-size:20px;"></i> Escribir por WhatsApp
+      </a>
+      <a href="#productos" class="btn-catalog"><i class="fas fa-th-large"></i> Ver Catálogo</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-topo"></div>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="http://arqfra-ai.com/wp-content/uploads/2026/06/logo_union_electrica.jpg" alt="Sun Energy" class="footer-logo-img">
+        <p>Unión Eléctrica Fotovoltaica J&D. Transformamos hogares y negocios en Colombia con energía solar limpia, eficiente y accesible para todos.</p>
+        <div class="footer-socials">
+          <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+          <a href="https://wa.me/573006584398" target="_blank" class="social-link"><i class="fab fa-whatsapp"></i></a>
+          <a href="#" class="social-link"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Navegación</h4>
+        <ul>
+          <li><a href="#nosotros">Nosotros</a></li>
+          <li><a href="#productos">Productos</a></li>
+          <li><a href="#como-funciona">Cómo Funciona</a></li>
+          <li><a href="#beneficios">Beneficios</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Productos</h4>
+        <ul>
+          <li><a href="https://wa.me/573006584398?text=Kit%20Solar%203000W" target="_blank">Kit Solar 3000W</a></li>
+          <li><a href="https://wa.me/573006584398?text=Kit%20Solar%206000W" target="_blank">Kit Solar 6000W</a></li>
+          <li><a href="https://wa.me/573006584398?text=Panel%20Solar%20575W" target="_blank">Panel Solar 575W</a></li>
+          <li><a href="https://wa.me/573006584398?text=Reflector%20Solar%20200W" target="_blank">Reflector Solar 200W</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contacto</h4>
+        <div class="footer-contact-item"><i class="fab fa-whatsapp"></i> +57 300 658 4398</div>
+        <div class="footer-contact-item"><i class="fas fa-map-marker-alt"></i> Colombia</div>
+        <div class="footer-contact-item"><i class="fas fa-clock"></i> Lun – Sáb: 8am – 6pm</div>
+        <a href="https://wa.me/573006584398?text=Hola%20Sun%20Energy%2C%20quiero%20información" target="_blank" class="btn-whatsapp" style="margin-top:16px;display:inline-flex;padding:10px 18px;font-size:13px;">
+          <i class="fab fa-whatsapp"></i> Enviar Mensaje
+        </a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 Sun Energy – Unión Eléctrica Fotovoltaica J&D. Todos los derechos reservados.</p>
+      <p>Hecho con <span class="accent"><i class="fas fa-sun"></i></span> en Colombia</p>
+    </div>
+  </div>
+</footer>
+
+<!-- WhatsApp Float -->
+<a href="https://wa.me/573006584398?text=Hola%20Sun%20Energy%2C%20quiero%20información%20sobre%20energía%20solar" target="_blank" class="wa-float" title="Hablar por WhatsApp">
+  <i class="fab fa-whatsapp"></i>
+</a>
+
+<script>
+  /* ── Slider ── */
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const dots = document.querySelectorAll('.dot');
+  let timer;
+
+  function goSlide(n) {
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+    resetTimer();
+  }
+  function nextSlide() { goSlide(current + 1); }
+  function prevSlide() { goSlide(current - 1); }
+  function resetTimer() {
+    clearInterval(timer);
+    timer = setInterval(nextSlide, 5500);
+  }
+  resetTimer();
+
+  /* ── Mobile menu ── */
+  const hamburgerBtn = document.getElementById('hamburgerBtn');
+  const mobileMenu   = document.getElementById('mobileMenu');
+  const closeMenu    = document.getElementById('closeMenu');
+
+  function openMobile()  { mobileMenu.classList.add('open'); document.body.style.overflow = 'hidden'; }
+  function closeMobile() { mobileMenu.classList.remove('open'); document.body.style.overflow = ''; }
+
+  hamburgerBtn.addEventListener('click', openMobile);
+  closeMenu.addEventListener('click', closeMobile);
+  mobileMenu.addEventListener('click', function(e) {
+    if (e.target === mobileMenu) closeMobile();
+  });
+
+  /* ── Scroll nav shadow ── */
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('mainNav');
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+  });
+</script>
+</body>
+</html>
